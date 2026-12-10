@@ -5,7 +5,6 @@ type Props = {
   items: string[]
 }
 
-// Тимчасова сторінка-заглушка: перелік того, що з'явиться на екрані в кроці 4.
 export function PagePlaceholder({ title, items }: Props) {
   return (
     <Card>

@@ -1,6 +1,7 @@
 import { CircleCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { buildReport, presenceOf, todayEntryOf, useApi, useSnapshot, useUser, type Presence, type ReportRow } from '../api'
+import { presenceOf, todayEntryOf, useApi, useSnapshot, useUser, type Presence } from '../api'
+import { DepartmentReport } from '../components/DepartmentReport'
 import { HoursCell } from '../components/HoursCell'
 import { MyDay } from '../components/MyDay'
 import {
@@ -25,19 +26,16 @@ import {
   type SortDirection,
 } from '../components/ui'
 import { useNow } from '../hooks/useNow'
-import { downloadCsv, fmtDate, fmtMinutes, isoDate, parseISODate } from '../lib/utils'
+import { fmtDate } from '../lib/utils'
 import {
   LEAVE_STATUS_LABEL,
   LEAVE_TYPE_LABEL,
-  ValidationError,
   type LeaveRequest,
   type LeaveStatus,
 } from '../models'
 
 // Сторінка керівника (D23): «Мій день» (спільний MyDay, D22) · «Відділ» · «Заявки» · «Звіт».
 // Дані — зі знімка ApiClient (D28); керівник бачить свій відділ (відділ береться із запису користувача, D27).
-
-const MAX_REPORT_DAYS = 366 // D3: період звіту ≤ 1 рік
 
 const PRESENCE_BADGE: Record<Presence, { tone: 'live' | 'warn' | 'bad' | 'info' | 'outline'; label: string }> = {
   working: { tone: 'live', label: 'На зміні' },
@@ -314,9 +312,17 @@ function RequestsTab() {
 function DecisionDialog({ request, ownerName, onClose }: { request: LeaveRequest; ownerName: string; onClose: () => void }) {
   const api = useApi()
   const user = useUser()
+  const { employees, leaves } = useSnapshot()
   const [comment, setComment] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<LeaveStatus | null>(null)
+
+  // Графік відсутності відділу на дати заявки (колеги з відпусткою/лікарняним/відгулом), щоб не відпустити забагато людей одразу.
+  const deptId = employees.find((e) => e.id === request.employeeId)?.departmentId
+  const overlaps = leaves
+    .filter((l) => l.id !== request.id && l.employeeId !== request.employeeId && l.status !== 'rejected' && l.dateFrom <= request.dateTo && request.dateFrom <= l.dateTo)
+    .map((l) => ({ leave: l, owner: employees.find((e) => e.id === l.employeeId) }))
+    .filter((x) => x.owner && x.owner.departmentId === deptId)
 
   const decide = async (status: LeaveStatus) => {
     try {
@@ -340,6 +346,25 @@ function DecisionDialog({ request, ownerName, onClose }: { request: LeaveRequest
           {request.dateTo !== request.dateFrom && ` – ${fmtDate(request.dateTo)}`} ({request.workingDays} роб. дн.)
           {request.comment && <span className="mt-1 block">«{request.comment}»</span>}
         </DialogDescription>
+        <div className="grid gap-1 px-5 pb-3">
+          <p className="text-xs font-semibold">Відсутні у відділі в ці дати</p>
+          {overlaps.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Колег із відсутністю в цей період немає</p>
+          ) : (
+            <ul className="grid gap-1">
+              {overlaps.map(({ leave, owner }) => (
+                <li key={leave.id} className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-medium">{owner?.fullName}</span>
+                  <span className="text-muted-foreground">
+                    {LEAVE_TYPE_LABEL[leave.type].toLowerCase()} {fmtDate(leave.dateFrom)}
+                    {leave.dateTo !== leave.dateFrom && ` – ${fmtDate(leave.dateTo)}`}
+                  </span>
+                  <Badge tone={LEAVE_TONE[leave.status]}>{LEAVE_STATUS_LABEL[leave.status]}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className="px-5 pb-4">
           <Field label="Коментар керівника" value={comment} error={error ?? undefined} onChange={(e) => setComment(e.target.value)} />
         </div>
@@ -363,108 +388,5 @@ function DecisionDialog({ request, ownerName, onClose }: { request: LeaveRequest
 
 function ReportTab() {
   const user = useUser()
-  const snap = useSnapshot()
-  const now = useNow(60000)
-  const [from, setFrom] = useState(() => isoDate(new Date(now.getFullYear(), now.getMonth(), 1)))
-  const [to, setTo] = useState(() => isoDate(now))
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [period, setPeriod] = useState<{ from: string; to: string } | null>(null)
-
-  // Звіт рахується зі знімка, тож оновлюється разом з даними (нова корекція, нова відпустка тощо).
-  const rows: ReportRow[] | null = useMemo(
-    () => (period ? buildReport(snap, user.departmentId, period.from, period.to, now) : null),
-    [snap, period, user.departmentId, now],
-  )
-
-  // Перевірка D3: «по» не раніше за «з», період не більше року.
-  const handleGenerate = () => {
-    try {
-      setErrors({})
-      if (!from) throw new ValidationError('from', 'Вкажіть початок періоду')
-      if (!to) throw new ValidationError('to', 'Вкажіть кінець періоду')
-      if (to < from) throw new ValidationError('to', 'Кінець не може бути раніше за початок')
-      const days = (parseISODate(to).getTime() - parseISODate(from).getTime()) / 86400000 + 1
-      if (days > MAX_REPORT_DAYS) throw new ValidationError('to', 'Період не може перевищувати 1 рік')
-      setPeriod({ from, to })
-    } catch (e) {
-      if (e instanceof ValidationError) setErrors({ [e.field]: e.message })
-      else setErrors({ to: e instanceof Error ? e.message : 'Не вдалося сформувати звіт' })
-    }
-  }
-
-  const handleExport = () => {
-    try {
-      if (!rows || !period) return
-      downloadCsv(`report_${period.from}_${period.to}.csv`, [
-        ['Працівник', 'Відпрацьовано, хв', 'Норма, хв', 'Запізнень', 'Днів відсутності'],
-        ...rows.map((r) => [r.name, r.minutes, r.norm, r.late, r.leaveDays]),
-      ])
-    } catch (e) {
-      setErrors({ to: e instanceof Error ? e.message : 'Не вдалося експортувати' })
-    }
-  }
-
-  const total = rows?.reduce(
-    (t, r) => ({ minutes: t.minutes + r.minutes, norm: t.norm + r.norm, late: t.late + r.late, leaveDays: t.leaveDays + r.leaveDays }),
-    { minutes: 0, norm: 0, late: 0, leaveDays: 0 },
-  )
-
-  return (
-    <div className="grid gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Звіт по відділу</CardTitle>
-        </CardHeader>
-        <CardBody className="flex flex-wrap items-start gap-3">
-          <Field label="З" type="date" value={from} error={errors.from} onChange={(e) => setFrom(e.target.value)} />
-          <Field label="По" type="date" value={to} error={errors.to} onChange={(e) => setTo(e.target.value)} />
-          <Button className="mt-5" onClick={handleGenerate}>
-            Сформувати
-          </Button>
-        </CardBody>
-      </Card>
-
-      {rows && total && period && (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              Результат · {fmtDate(period.from)} – {fmtDate(period.to)}
-            </CardTitle>
-            <Button variant="outline" size="sm" onClick={handleExport}>
-              Експорт CSV
-            </Button>
-          </CardHeader>
-          <Table>
-            <thead>
-              <tr>
-                <th>Працівник</th>
-                <th className="num">Відпрацьовано</th>
-                <th className="num">Норма</th>
-                <th className="num">Запізнень</th>
-                <th className="num">Днів відсутності</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.employeeId}>
-                  <td>{r.name}</td>
-                  <td className="num">{fmtMinutes(r.minutes)}</td>
-                  <td className="num">{fmtMinutes(r.norm)}</td>
-                  <td className="num">{r.late}</td>
-                  <td className="num">{r.leaveDays}</td>
-                </tr>
-              ))}
-              <tr className="font-semibold">
-                <td>Разом</td>
-                <td className="num">{fmtMinutes(total.minutes)}</td>
-                <td className="num">{fmtMinutes(total.norm)}</td>
-                <td className="num">{total.late}</td>
-                <td className="num">{total.leaveDays}</td>
-              </tr>
-            </tbody>
-          </Table>
-        </Card>
-      )}
-    </div>
-  )
+  return <DepartmentReport departmentId={user.departmentId} />
 }

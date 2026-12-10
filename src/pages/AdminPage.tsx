@@ -2,6 +2,7 @@ import { CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useApi, useSnapshot, useUser, type LogEntry, type Schedule } from '../api'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { DepartmentReport } from '../components/DepartmentReport'
 import {
   Badge,
   Button,
@@ -138,6 +139,7 @@ export function AdminPage() {
         <TabsTrigger value="structure">Відділи та посади</TabsTrigger>
         <TabsTrigger value="schedules">Графіки</TabsTrigger>
         <TabsTrigger value="correction">Корекція часу</TabsTrigger>
+        <TabsTrigger value="report">Звіт</TabsTrigger>
         <TabsTrigger value="log">Журнал</TabsTrigger>
       </TabsList>
       <TabsContent value="employees">
@@ -152,10 +154,37 @@ export function AdminPage() {
       <TabsContent value="correction">
         <CorrectionTab />
       </TabsContent>
+      <TabsContent value="report">
+        <ReportTab />
+      </TabsContent>
       <TabsContent value="log">
         <LogTab />
       </TabsContent>
     </Tabs>
+  )
+}
+
+// ── Звіт ──────────────────────────────────────────────────────────────────
+
+// Звіт адміна (UC_Report): той самий компонент, що у керівника, але відділ обирається.
+function ReportTab() {
+  const { departments } = useSnapshot()
+  const [picked, setPicked] = useState('')
+  const deptId = picked || String(departments[0]?.id ?? '')
+  return (
+    <div className="grid gap-6">
+      <Card>
+        <CardBody>
+          <SelectField
+            label="Відділ"
+            value={deptId}
+            onChange={setPicked}
+            options={departments.map((d) => ({ value: String(d.id), label: d.name }))}
+          />
+        </CardBody>
+      </Card>
+      {deptId && <DepartmentReport key={deptId} departmentId={Number(deptId)} />}
+    </div>
   )
 }
 

@@ -23,14 +23,14 @@ export function presenceOf(s: Snapshot, employeeId: number, now: Date): Presence
   return entry.onBreak ? 'break' : 'working'
 }
 
-export type ReportRow = { employeeId: number; name: string; minutes: number; norm: number; late: number; leaveDays: number }
+export type ReportRow = { employeeId: number; name: string; minutes: number; norm: number; late: number; leaveDays: number; overtime: number }
 
 const eachDay = (from: string, to: string, fn: (iso: string, weekday: number) => void) => {
   const end = parseISODate(to)
   for (const d = parseISODate(from); d <= end; d.setDate(d.getDate() + 1)) fn(isoDate(d), d.getDay())
 }
 
-/** Звіт по відділу за період (D3 перевіряє екран): години, норма, запізнення, дні відсутності. */
+/** Звіт по відділу за період (D3 перевіряє екран): години, норма, понаднормові (понад норму за зміну), запізнення, дні відсутності. */
 export function buildReport(s: Snapshot, departmentId: number, from: string, to: string, now: Date): ReportRow[] {
   const lastDay = isoDate(now) < to ? isoDate(now) : to
   return s.employees
@@ -49,6 +49,7 @@ export function buildReport(s: Snapshot, departmentId: number, from: string, to:
         name: e.fullName,
         minutes: Math.round(entries.reduce((sum, x) => sum + x.workedMinutes(now), 0)),
         norm: workdays * NORM_MINUTES,
+        overtime: Math.round(entries.reduce((sum, x) => sum + Math.max(0, x.workedMinutes(now) - NORM_MINUTES), 0)),
         late: entries.filter((x) => x.isLate).length,
         leaveDays,
       }
