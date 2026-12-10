@@ -1,0 +1,27 @@
+{
+  "name": "worktime-server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev:server": "node --env-file=.env --import tsx src/index.ts",
+    "db:migrate": "node --env-file=.env --import tsx src/db/migrate.ts",
+    "db:reset": "node --env-file=.env --import tsx src/db/reset.ts",
+    "test": "vitest run --exclude test/db/**",
+    "test:db": "node --env-file=.env --import tsx src/db/testDb.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
