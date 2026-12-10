@@ -11,11 +11,11 @@
     "format": "prettier --write src",
     "format:check": "prettier --check src",
     "dev:server": "node --env-file=server/.env --import tsx server/src/index.ts",
-    "db:migrate": "node --env-file=server/.env --import tsx server/src/db/migrate.ts",
-    "db:reset": "node --env-file=server/.env --import tsx server/src/db/reset.ts",
+    "db:migrate": "node --env-file=server/.env --import tsx server/src/migrate.ts",
+    "db:reset": "node --env-file=server/.env --import tsx server/src/reset.ts",
     "test": "vitest run",
-    "test:db": "node --env-file=server/.env --import tsx server/src/db/testDb.ts",
-    "typecheck:server": "tsc -p server"
+    "test:db": "node --env-file=server/.env --import tsx server/src/testDb.ts",
+    "typecheck:server": "tsc -p tsconfig.server.json"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.1",

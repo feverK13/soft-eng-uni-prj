@@ -4,7 +4,7 @@ import path from 'node:path'
 import type pg from 'pg'
 import { createPool, safeMessage } from './pool.ts'
 
-const DB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../db')
+const DB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../db')
 
 /** Застосовує db/*.sql за порядком імен; застосовані файли пропускає (таблиця schema_migrations). */
 export async function migrate(pool: pg.Pool, log: (s: string) => void = console.log): Promise<string[]> {
