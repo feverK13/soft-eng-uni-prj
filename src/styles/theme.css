@@ -1,0 +1,628 @@
+/*
+ * theme.css — ЄДИНИЙ файл стилів застосунку (вимога ЛР 2):
+ * кольори, шрифт, радіуси, тіні, рух та вигляд кнопок / бейджів / полів / карток / таблиць / діалогів.
+ * Компоненти не містять власних кольорів, а лише посилаються на класи й семантичні токени звідси.
+ *
+ * Дизайн-система v2: ink #2b2d42 · slate #8d99ae · signal #f8f32b · white · black.
+ * Жовтий — лише заливка дії та маркер уваги, ніколи колір тексту на світлому тлі.
+ * Шрифт — лише IBM Plex Sans. Радіуси 2/3/4px.
+ */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
+@import '@fontsource/ibm-plex-sans/cyrillic-400.css';
+@import '@fontsource/ibm-plex-sans/cyrillic-500.css';
+@import '@fontsource/ibm-plex-sans/cyrillic-600.css';
+@import '@fontsource/ibm-plex-sans/cyrillic-700.css';
+@import 'tailwindcss';
+
+/* ================= ТОКЕНИ ================= */
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+
+  /* основа */
+  --color-ink: #2b2d42;
+  --color-slate: #8d99ae;
+  --color-signal: #f8f32b;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* похідні нейтральні. slate-600 — для тексту (5.4:1); чистий slate лише для рамок, іконок, disabled */
+  --color-slate-50: #f4f5f8;
+  --color-slate-100: #e8ebf0;
+  --color-slate-200: #d3d8e1;
+  --color-slate-300: #b4bccb;
+  --color-slate-600: #5d6a82;
+
+  /* статуси: base — заливка/іконка, strong — текст, soft — фон */
+  --color-ok: #2e9e72;
+  --color-ok-strong: #1d6f4e;
+  --color-ok-soft: #e3f3ec;
+  --color-warn: #e58a1f;
+  --color-warn-strong: #8f5208;
+  --color-warn-soft: #fdecd6;
+  --color-bad: #d6404f;
+  --color-bad-strong: #a22633;
+  --color-bad-soft: #fbe3e5;
+
+  /* заокруглення */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  /* тіні */
+  --shadow-sm: 0 1px 0 rgb(43 45 66 / 0.08), 0 2px 4px rgb(43 45 66 / 0.1);
+  --shadow-md: 0 1px 0 rgb(43 45 66 / 0.08), 0 3px 8px rgb(43 45 66 / 0.12), 0 10px 24px rgb(43 45 66 / 0.1);
+  --shadow-lg: 0 2px 4px rgb(43 45 66 / 0.14), 0 12px 32px rgb(43 45 66 / 0.2), 0 32px 64px rgb(43 45 66 / 0.16);
+  --shadow-hard: 2px 2px 0 var(--color-ink);
+
+  /* рух */
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ===== Семантичні змінні shadcn (компоненти посилаються на bg-primary, text-muted-foreground тощо) ===== */
+:root {
+  --background: var(--color-slate-50);
+  --foreground: var(--color-ink);
+  --card: var(--color-white);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-signal);
+  --primary-foreground: var(--color-ink);
+  --secondary: var(--color-ink);
+  --secondary-foreground: var(--color-white);
+  --muted: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-600);
+  --accent: var(--color-slate-100);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-bad);
+  --destructive-foreground: var(--color-white);
+  --success: var(--color-ok);
+  --warning: var(--color-warn);
+  --border: var(--color-slate-200);
+  --input: var(--color-slate-300);
+  --ring: var(--color-ink);
+  --radius: 4px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums; /* час і години вирівнюються в стовпчик */
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Кнопки ---------- */
+  /* ПОДІЛ ПРАЦІ (D15): у theme.css лишаються колір, фон, колір рамки, радіус, тінь, шрифт і keyframes;
+     розміри, відступи, розкладка, перехід та геометрія псевдоелементів — Tailwind-утиліти в src/components/ui/*. */
+
+  /* ---------- Кнопки (src/components/ui/Button.tsx) ---------- */
+  .btn {
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .btn:disabled {
+    background: var(--color-slate-100);
+    color: var(--color-slate-300);
+    border-color: var(--color-slate-200);
+    box-shadow: none;
+  }
+
+  /* primary — жовта заливка + жорстка тінь, що «тисне» при натисканні */
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-hard);
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+  .btn-primary:active:not(:disabled) {
+    box-shadow: 0 0 0 var(--color-ink);
+  }
+
+  /* outline — рамка + підкреслення (::after), що біжить від краю до краю */
+  .btn-outline {
+    background: var(--color-white);
+    color: var(--color-ink);
+    border-color: var(--color-slate-300);
+  }
+  .btn-outline::after {
+    background: var(--color-ink);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+
+  /* ghost */
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  /* статусні — плоскі, з нижнім «ребром» */
+  .btn-ok,
+  .btn-bad {
+    color: var(--color-white);
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+  }
+  .btn-ok {
+    background: var(--color-ok);
+  }
+  .btn-bad {
+    background: var(--color-bad);
+  }
+  .btn-ok:hover:not(:disabled),
+  .btn-bad:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+  .btn-ok:active:not(:disabled),
+  .btn-bad:active:not(:disabled) {
+    box-shadow: none;
+  }
+
+  /* loading — колір смуги (геометрію й анімацію задає Button.tsx) */
+  .btn[data-loading='true']::before {
+    background: var(--color-ink);
+  }
+  @keyframes btn-run {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+
+  /* ---------- Поля форм (src/components/ui/Field.tsx) ---------- */
+  .field-label {
+    color: var(--foreground);
+  }
+  .field {
+    color: var(--foreground);
+    background: var(--color-white);
+    border-color: var(--input);
+    border-radius: var(--radius-sm);
+  }
+  .field::placeholder {
+    color: var(--color-slate);
+  }
+  .field:hover {
+    border-color: var(--color-slate);
+  }
+  .field:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(248 243 43 / 0.75);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-bad);
+    background: var(--color-bad-soft);
+  }
+  .field-error {
+    color: var(--color-bad-strong);
+  }
+
+  /* ---------- Картки (src/components/ui/Card.tsx) ---------- */
+  .card {
+    background: var(--card);
+    border-color: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+  .card-head {
+    border-color: var(--border);
+  }
+
+  /* ---------- Таблиці (src/components/ui/Table.tsx) ---------- */
+  .tbl th {
+    color: var(--muted-foreground);
+    background: var(--color-white);
+    border-bottom-color: var(--color-ink);
+  }
+  .tbl td {
+    border-bottom-color: var(--color-slate-100);
+  }
+  .tbl-sort:hover {
+    color: var(--foreground);
+  }
+  .tbl th[aria-sort] .tbl-sort {
+    color: var(--foreground);
+  }
+  /* рядок: жовтий маркер зліва виїжджає при наведенні */
+  .tbl tbody tr:hover {
+    background: var(--color-slate-50);
+  }
+  .tbl tbody tr:hover td:first-child {
+    box-shadow: inset 4px 0 0 var(--color-signal);
+  }
+  .tbl tbody tr[aria-selected='true'] {
+    background: rgb(248 243 43 / 0.18);
+  }
+  .tbl tbody tr[aria-selected='true'] td:first-child {
+    box-shadow: inset 4px 0 0 var(--color-ink);
+  }
+  .tbl-name {
+    font-weight: 600;
+  }
+  .tbl-sub {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  /* комірка «години»: число + сегментована шкала відносно норми (8 сегментів) */
+  .hrs {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    min-width: 96px;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    width: 96px;
+    height: 6px;
+  }
+  .bar > i {
+    background: var(--color-slate-200);
+    border-radius: 1px;
+    transform-origin: bottom;
+    animation: bar-grow 400ms var(--ease-out-soft) backwards;
+  }
+  .bar > i.on {
+    background: var(--color-ink);
+  }
+  .bar > i.part {
+    background: var(--color-slate);
+  }
+  .bar > i.over {
+    background: var(--color-ok);
+  }
+  .bar > i:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .bar > i:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .bar > i:nth-child(4) {
+    animation-delay: 90ms;
+  }
+  .bar > i:nth-child(5) {
+    animation-delay: 120ms;
+  }
+  .bar > i:nth-child(6) {
+    animation-delay: 150ms;
+  }
+  .bar > i:nth-child(7) {
+    animation-delay: 180ms;
+  }
+  .bar > i:nth-child(8) {
+    animation-delay: 210ms;
+  }
+  @keyframes bar-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  /* ---------- Бейджі статусів ---------- */
+  /* src/components/ui/Badge.tsx: розміри й індикатор-квадрат (::before) — Tailwind; тут колір і радіус */
+  .badge {
+    border-radius: var(--radius-xs);
+  }
+  .badge::before {
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .badge-ok {
+    color: var(--color-ok-strong);
+    background: var(--color-ok-soft);
+    border-color: rgb(46 158 114 / 0.35);
+  }
+  .badge-warn {
+    color: var(--color-warn-strong);
+    background: var(--color-warn-soft);
+    border-color: rgb(229 138 31 / 0.4);
+  }
+  .badge-bad {
+    color: var(--color-bad-strong);
+    background: var(--color-bad-soft);
+    border-color: rgb(214 64 79 / 0.35);
+  }
+  .badge-info {
+    color: var(--color-ink);
+    background: var(--color-slate-100);
+    border-color: var(--color-slate-200);
+  }
+  .badge-outline {
+    color: var(--muted-foreground);
+    background: transparent;
+    border-color: var(--color-slate-300);
+  }
+  .badge-outline::before {
+    background: var(--color-slate);
+  }
+  /* «на зміні» — єдиний бейдж із рухом: мигає індикатор */
+  .badge-live {
+    color: var(--color-ink);
+    background: var(--color-signal);
+    border-color: var(--color-ink);
+  }
+  @keyframes badge-blink {
+    50% {
+      opacity: 0.15;
+    }
+  }
+
+  /* ролі — лише на темному тлі (шапка), бо жовтий текст контрастний тільки на ink */
+  .badge-role {
+    border-color: transparent;
+  }
+  .badge-employee {
+    background: var(--color-ink);
+    color: var(--color-signal);
+    border-color: var(--color-signal);
+  } /* жовтий текст + рамка */
+  .badge-manager {
+    background: transparent;
+    color: var(--color-signal);
+    border-radius: 0;
+    border-color: transparent transparent var(--color-signal);
+  } /* жовтий текст + підкреслення */
+  .badge-admin {
+    background: var(--color-signal);
+    color: var(--color-ink);
+    border-color: var(--color-signal);
+  } /* інверсія */
+
+  /* ---------- Вкладки ---------- */
+  /* src/components/ui/Tabs.tsx: розкладка й геометрія підкреслення — Tailwind; тут колір і фон */
+  .tabs-list {
+    background: var(--color-white);
+    border-color: var(--border);
+  }
+  .tabs-trigger {
+    color: var(--muted-foreground);
+  }
+  .tabs-trigger::after {
+    background: var(--color-signal);
+    box-shadow: 0 1px 0 var(--color-ink);
+  }
+  .tabs-trigger:hover,
+  .tabs-trigger[data-state='active'] {
+    color: var(--foreground);
+  }
+  .tabs-trigger:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+  }
+
+  /* ---------- Діалогові вікна ----------
+     Тип задає модифікатор: dialog-danger | dialog-warn | dialog-ok | dialog-info (за замовчуванням ink). */
+  /* src/components/ui/Dialog.tsx: позиція, розміри, відступи й анімація входу — Tailwind; тут колір, фон, радіус, тінь */
+  .dialog-overlay {
+    background: rgb(43 45 66 / 0.6);
+  }
+  .dialog-content {
+    --c: var(--color-ink);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border-color: var(--color-ink);
+    border-top-color: var(--c);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+  .dialog-danger {
+    --c: var(--color-bad);
+  }
+  .dialog-warn {
+    --c: var(--color-warn);
+  }
+  .dialog-ok {
+    --c: var(--color-ok);
+  }
+  .dialog-info {
+    --c: var(--color-signal);
+  }
+  .dialog-head {
+    border-color: var(--border);
+  }
+  .dialog-icon {
+    color: var(--c);
+  }
+  .dialog-info .dialog-icon {
+    color: var(--color-ink);
+  }
+  .dialog-desc {
+    color: var(--muted-foreground);
+  }
+  .dialog-detail {
+    margin: 0 1.25rem 1rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 12px;
+    line-height: 1.5;
+    font-family: ui-monospace, Consolas, monospace;
+    background: var(--color-slate-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .dialog-foot {
+    background: var(--color-slate-50);
+    border-color: var(--border);
+  }
+  /* keyframes діалогу працюють із властивістю translate (Tailwind центрує через -translate-x/y-1/2), а не transform */
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      translate: -50% calc(-50% + 10px);
+      scale: 0.98;
+    }
+  }
+  @keyframes dialog-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Каркас застосунку ---------- */
+  .app-shell {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+  }
+  .app-header {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+  .app-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .app-brand-icon {
+    width: 22px;
+    height: 22px;
+    padding: 3px;
+    background: var(--color-signal);
+    color: var(--color-ink);
+    border-radius: var(--radius-xs);
+  }
+  .app-user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .app-header .btn-ghost {
+    color: var(--color-slate-300);
+  }
+  .app-header .btn-ghost:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--color-white);
+  }
+  .app-main {
+    margin: 0 auto;
+    width: 100%;
+    max-width: 72rem;
+    flex: 1;
+    padding: 2rem 1.5rem;
+  }
+  .app-main > * + * {
+    margin-top: 1.5rem;
+  }
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ---------- Екран входу ---------- */
+  .login-screen {
+    display: flex;
+    min-height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 24rem;
+  }
+  .login-body > * + * {
+    margin-top: 1.25rem;
+  }
+  .login-hint {
+    color: var(--muted-foreground);
+  }
+  .login-roles {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* ---------- Повідомлення ---------- */
+  .alert-error {
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+    color: var(--color-bad-strong);
+    background: var(--color-bad-soft);
+    border: 1px solid rgb(214 64 79 / 0.35);
+    border-left: 4px solid var(--color-bad);
+    border-radius: var(--radius-sm);
+  }
+  .toast {
+    --c: var(--color-ink);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    max-width: 24rem;
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    background: var(--popover);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--c);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+  }
+  .toast-ok {
+    --c: var(--color-ok);
+  }
+  .toast-warn {
+    --c: var(--color-warn);
+  }
+  .toast-error {
+    --c: var(--color-bad);
+  }
+}
