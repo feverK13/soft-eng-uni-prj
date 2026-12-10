@@ -28,3 +28,9 @@ export function safeMessage(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e)
   return msg.replace(/postgres(ql)?:\/\/[^\s]+/gi, 'postgresql://***')
 }
+
+// Типи, які pg за замовчуванням повертає незручно: date лишається рядком «РРРР-ММ-ДД» (без зсуву часових поясів),
+// bigint і numeric — числами.
+pg.types.setTypeParser(1082, (v) => v)
+pg.types.setTypeParser(20, (v) => Number(v))
+pg.types.setTypeParser(1700, (v) => Number(v))
