@@ -29,9 +29,9 @@ export const log = {
     console.log(
       `${color.dim}${stamp()}${color.reset} ${color.cyan}←${color.reset} #${conn} user=${user ?? '-'} ${type} req=${requestId.slice(0, 8)} ${brief(payload)}`,
     ),
-  response: (conn: number, type: string, requestId: string, status: string, ms: number, ok: boolean, note = '') =>
+  response: (conn: number, user: unknown, type: string, requestId: string, status: string, ms: number, ok: boolean, note = '') =>
     console.log(
-      `${color.dim}${stamp()}${color.reset} ${ok ? color.green : color.red}→${color.reset} #${conn} ${type} req=${requestId.slice(0, 8)} ${ok ? color.green : color.red}${status}${color.reset} ${ms}ms${note ? ` ${note}` : ''}`,
+      `${color.dim}${stamp()}${color.reset} ${ok ? color.green : color.red}→${color.reset} #${conn} user=${user ?? '-'} ${type} req=${requestId.slice(0, 8)} ${ok ? color.green : color.red}${status}${color.reset} ${ms}ms${note ? ` ${note}` : ''}`,
     ),
   push: (event: string, clients: number) =>
     console.log(`${color.dim}${stamp()}${color.reset} ${color.magenta}⇢${color.reset} push ${event} → ${clients} кл.`),

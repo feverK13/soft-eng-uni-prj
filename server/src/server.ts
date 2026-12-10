@@ -38,12 +38,14 @@ export async function startServer(pool: pg.Pool, port: number): Promise<RunningS
     ws.on('close', () => log.info(`- клієнт #${conn} відключився, активних: ${wss.clients.size}`))
     ws.on('error', (e) => log.warn(`клієнт #${conn}: ${e.message}`))
 
+    // snapshot.get приходить без userId: у журналі підставляємо останнього користувача цього з'єднання.
+    const session: { userId?: unknown } = {}
     ws.on('message', (raw) => {
-      void handleMessage(conn, ws, raw.toString())
+      void handleMessage(conn, ws, raw.toString(), session)
     })
   })
 
-  async function handleMessage(conn: number, ws: WebSocket, text: string) {
+  async function handleMessage(conn: number, ws: WebSocket, text: string, session: { userId?: unknown }) {
     const started = performance.now()
     const send = (obj: unknown) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(obj))
     let type = '?'
@@ -60,7 +62,9 @@ export async function startServer(pool: pg.Pool, port: number): Promise<RunningS
       if (!env.success) throw new AppError('BAD_REQUEST', 'Очікується {type, requestId, payload}')
       type = env.data.type
       requestId = env.data.requestId
-      log.request(conn, (env.data.payload as { userId?: unknown } | undefined)?.userId, type, requestId, env.data.payload)
+      const sent = (env.data.payload as { userId?: unknown } | undefined)?.userId
+      if (typeof sent === 'number') session.userId = sent
+      log.request(conn, sent ?? session.userId, type, requestId, env.data.payload)
       if (!isMessageType(type)) throw new AppError('BAD_REQUEST', `Невідомий тип повідомлення: ${type}`)
 
       const payload = parsePayload(type, env.data.payload)
@@ -70,14 +74,14 @@ export async function startServer(pool: pg.Pool, port: number): Promise<RunningS
       const result = await (h.run as (ctx: { pool: pg.Pool }, p: unknown) => Promise<unknown>)({ pool }, payload)
       const ms = Math.round(performance.now() - started)
       send({ type, requestId, ok: true, payload: result ?? null })
-      log.response(conn, type, requestId, 'ok', ms, true)
+      log.response(conn, session.userId, type, requestId, 'ok', ms, true)
       if (mutates) broadcast('changed')
     } catch (e) {
       const err = mapDbError(e)
       if (err.code === 'INTERNAL') log.error(`#${conn} ${type}: ${e instanceof Error ? e.message : String(e)}`)
       const ms = Math.round(performance.now() - started)
       send({ type, requestId, ok: false, error: { code: err.code, message: err.message, ...(err.field ? { field: err.field } : {}) } })
-      log.response(conn, type, requestId, err.code, ms, false, err.message)
+      log.response(conn, session.userId, type, requestId, err.code, ms, false, err.message)
     }
   }
 
