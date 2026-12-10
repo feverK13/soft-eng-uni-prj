@@ -19,10 +19,6 @@ export function createPool(max = 5): pg.Pool {
     ssl: { rejectUnauthorized: true, ...(existsSync(CA_FILE) ? { ca: readFileSync(CA_FILE, 'utf8') } : {}) }, // SSL обов'язковий, сертифікат перевіряється
     connectionTimeoutMillis: 15000,
   })
-  // Усе в UTC (D34); календарний день підприємства рахує БД через fn_tz().
-  pool.on('connect', (client) => {
-    client.query("SET TIME ZONE 'UTC'").catch(() => undefined)
-  })
   pool.on('error', (e) => console.error('[db] помилка простого з’єднання:', e.message))
   return pool
 }
