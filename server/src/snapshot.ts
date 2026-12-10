@@ -43,10 +43,10 @@ const CATEGORY: Record<string, LogCategory> = {
 const LOG_LIMIT = 500
 
 export async function buildSnapshot(pool: pg.Pool): Promise<SnapshotDto> {
-  const c = await pool.connect()
-  try {
-    await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-    const q = async <T extends pg.QueryResultRow>(sql: string) => (await c.query<T>(sql)).rows
+  // Запити йдуть паралельно через пул (кожен на своєму з'єднанні): так швидше, ніж по черзі на одному.
+  // Між ними можливий мікророзрив у даних; наступний push `changed` усе вирівняє.
+  {
+    const q = async <T extends pg.QueryResultRow>(sql: string) => (await pool.query<T>(sql)).rows
     const [employees, departments, positions, schedRows, entries, leaves, log] = await Promise.all([
       q<{ id: number; full_name: string; role: string; department_id: number; position_id: number; hire_date: string; is_active: boolean }>(
         'SELECT id, full_name, role, department_id, position_id, hire_date, is_active FROM employees ORDER BY id',
@@ -75,7 +75,6 @@ export async function buildSnapshot(pool: pg.Pool): Promise<SnapshotDto> {
           WHERE a.label IS NOT NULL ORDER BY a.id DESC LIMIT ${LOG_LIMIT}`,
       ),
     ])
-    await c.query('COMMIT')
 
     // Графік: у БД рядок на день тижня, у клієнта один запис на працівника (початок/кінець спільні для всіх днів).
     const schedules = new Map<number, SnapshotDto['schedules'][number]>()
@@ -127,10 +126,5 @@ export async function buildSnapshot(pool: pg.Pool): Promise<SnapshotDto> {
         change: l.details ?? '',
       })),
     }
-  } catch (e) {
-    await c.query('ROLLBACK').catch(() => undefined)
-    throw e
-  } finally {
-    c.release()
   }
 }

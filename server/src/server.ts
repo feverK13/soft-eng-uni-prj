@@ -1,4 +1,5 @@
 import type pg from 'pg'
+import type { AddressInfo } from 'node:net'
 import { WebSocketServer, type WebSocket } from 'ws'
 import { AppError, mapDbError } from './errors.ts'
 import { handlers } from './handlers.ts'
@@ -96,7 +97,7 @@ export async function startServer(pool: pg.Pool, port: number): Promise<RunningS
   const timer = setInterval(() => void sweep(), 60_000)
 
   return {
-    port,
+    port: (wss.address() as AddressInfo).port, // port = 0 → вільний порт (тести)
     close: async () => {
       clearInterval(timer)
       for (const c of wss.clients) c.terminate()

@@ -97,7 +97,7 @@ export function parsePayload<T extends MessageType>(type: T, payload: unknown): 
   const issue = r.error.issues[0]
   const path = issue?.path ?? []
   const field = path.length > 0 ? String(path[path.length - 1]) : undefined
-  const structural = issue?.code === 'invalid_type' || issue?.code === 'unrecognized_keys' || path[0] === 'userId'
+  const structural = issue?.code === 'invalid_type' || issue?.code === 'invalid_value' || issue?.code === 'unrecognized_keys' || path[0] === 'userId'
   if (structural && issue?.code !== 'custom') {
     // Помилка типу в полі форми (наприклад, відсутній відділ) показується користувачу як помилка поля.
     const formFields = ['departmentId', 'positionId', 'hireDate', 'dateFrom', 'dateTo', 'start', 'end', 'from', 'to']
