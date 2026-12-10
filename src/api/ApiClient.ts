@@ -25,6 +25,9 @@ export type LogEntry = {
   change: string
 }
 
+/** Стан зв'язку з сервером (лише для реалізацій із мережею). */
+export type ConnectionStatus = 'connecting' | 'open' | 'reconnecting'
+
 export type Schedule = { employeeId: number; start: string; end: string; days: number[] }
 
 /** Незмінний знімок усіх даних. Нова версія створюється після кожної зміни. */
@@ -41,6 +44,9 @@ export type Snapshot = {
 export interface ApiClient {
   subscribe(listener: () => void): () => void
   getSnapshot(): Snapshot
+  /** Необов'язково: WsApi повідомляє про стан з'єднання, MockApi завжди «на зв'язку». */
+  getStatus?(): ConnectionStatus
+  subscribeStatus?(listener: () => void): () => void
 
   // Працівник
   checkIn(employeeId: number): Promise<void>

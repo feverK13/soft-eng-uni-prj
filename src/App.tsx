@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ApiProvider, MockApi, SessionProvider, useSnapshot } from './api'
+import { ApiProvider, MockApi, SessionProvider, WsApi, useConnectionStatus, useSnapshot, type ApiClient } from './api'
 import { AppHeader } from './components/AppHeader'
 import { AdminPage } from './pages/AdminPage'
 import { EmployeePage } from './pages/EmployeePage'
@@ -7,8 +7,9 @@ import { LoginPage } from './pages/LoginPage'
 import { ManagerPage } from './pages/ManagerPage'
 import { UiKitPage } from './pages/UiKitPage'
 
-// Єдиний екземпляр «сервера в пам'яті»: у ЛР3 тут з'явиться клієнт WebSocket з тим самим інтерфейсом (D5).
-const api = new MockApi()
+// Єдиний екземпляр даних: VITE_API=ws — сервер по WebSocket (ЛР3), інакше MockApi у браузері (ЛР2). Інтерфейс однаковий (D5).
+const api: ApiClient =
+  import.meta.env.VITE_API === 'ws' ? new WsApi(import.meta.env.VITE_WS_URL ?? 'ws://localhost:8080') : new MockApi()
 
 const SESSION_KEY = 'worktime-user'
 
@@ -37,6 +38,7 @@ function Shell() {
   const { employees } = useSnapshot()
   const [userId, setUserId] = useState<number | null>(readSavedUser)
   const [error, setError] = useState<string | null>(null)
+  const status = useConnectionStatus()
 
   // Користувача могли видалити (наприклад, скинули демо-дані) — тоді повертаємось на екран входу.
   const user = employees.find((e) => e.id === userId && e.isActive)
@@ -60,14 +62,16 @@ function Shell() {
     }
   }
 
-  if (!user) return <LoginPage onLogin={handleLogin} error={error} />
+  const offline = status === 'open' ? null : status === 'connecting' ? 'Підключення до сервера…' : 'Немає зв’язку з сервером, перепідключення…'
+
+  if (!user) return <LoginPage onLogin={handleLogin} error={error ?? offline} />
 
   return (
     <SessionProvider user={user}>
       <div className="app-shell">
         <AppHeader role={user.role} name={user.fullName} onLogout={handleLogout} />
         <main className="app-main">
-          {error && <div className="alert-error">{error}</div>}
+          {(error ?? offline) && <div className="alert-error">{error ?? offline}</div>}
           {user.role === 'employee' && <EmployeePage />}
           {user.role === 'manager' && <ManagerPage />}
           {user.role === 'admin' && <AdminPage />}

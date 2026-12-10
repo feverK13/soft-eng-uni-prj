@@ -1,7 +1,7 @@
 import { fmtDate, fmtTime, isoDate } from '../lib/utils'
 import {
-  Department,
-  Employee,
+  type Department,
+  type Employee,
   LeaveRequest,
   TimeEntry,
   ValidationError,
@@ -9,6 +9,7 @@ import {
   type Position,
 } from '../models'
 import type { ApiClient, LogCategory, Schedule, Snapshot } from './ApiClient'
+import { hydrate } from './hydrate'
 import { buildSeed, type DbDto } from './seed'
 
 // Реалізація ApiClient без сервера (ЛР2, D28): дані живуть у пам'яті й дзеркаляться в localStorage.
@@ -22,28 +23,6 @@ const nextId = (items: { id: number }[]) => items.reduce((m, i) => Math.max(m, i
 const minutesOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
 
 // ── DTO ↔ моделі ──────────────────────────────────────────────────────────
-
-function hydrate(db: DbDto): Snapshot {
-  return {
-    employees: db.employees.map((e) => new Employee(e)),
-    departments: db.departments.map((d) => new Department(d.id, d.name, d.managerId)),
-    positions: db.positions,
-    schedules: db.schedules,
-    entries: db.entries.map(
-      (e) =>
-        new TimeEntry({
-          id: e.id,
-          employeeId: e.employeeId,
-          checkIn: new Date(e.checkIn),
-          checkOut: e.checkOut ? new Date(e.checkOut) : null,
-          breaks: e.breaks.map((b) => ({ start: new Date(b.start), end: b.end ? new Date(b.end) : null })),
-          isLate: e.isLate,
-        }),
-    ),
-    leaves: db.leaves.map((l) => new LeaveRequest(l)),
-    log: db.log.map((l) => ({ ...l, at: new Date(l.at) })),
-  }
-}
 
 function dehydrate(s: Snapshot): DbDto {
   return {

@@ -36,3 +36,4 @@ PROGRESS.md
 .env.*
 coverage/
 !.env.example
+!.env.ws
