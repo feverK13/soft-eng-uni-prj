@@ -23,12 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Claude / agent working files
+# Локальні налаштування інструментів
 .claude/
-CLAUDE.md
-DECISIONS.md
-PLAN.md
-PROGRESS.md
 
 # Misc
 *.tsbuildinfo
