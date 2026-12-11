@@ -4,6 +4,7 @@ import { WebSocketServer, type WebSocket } from 'ws'
 import { AppError, mapDbError } from './errors.ts'
 import { handlers } from './handlers.ts'
 import { log } from './logger.ts'
+import { allowedOrigins, isAllowedOrigin } from './origin.ts'
 import { envelope, isMessageType, parsePayload } from './schemas.ts'
 import { closeStaleShifts } from './shifts.ts'
 
@@ -12,8 +13,20 @@ import { closeStaleShifts } from './shifts.ts'
 
 export type RunningServer = { port: number; close: () => Promise<void> }
 
+// Найбільша справжня команда клієнта займає сотні байтів; типова межа ws — 100 MiB.
+export const MAX_PAYLOAD = 64 * 1024
+
 export async function startServer(pool: pg.Pool, port: number): Promise<RunningServer> {
-  const wss = new WebSocketServer({ port })
+  const allowed = allowedOrigins(process.env.ALLOWED_ORIGINS)
+  const wss = new WebSocketServer({
+    port,
+    maxPayload: MAX_PAYLOAD,
+    verifyClient: ({ req }, done) => {
+      const ok = isAllowedOrigin(req.headers.origin, allowed)
+      if (!ok) log.warn(`відхилено з'єднання з Origin ${req.headers.origin}`)
+      done(ok, 403)
+    },
+  })
   await new Promise<void>((resolve, reject) => {
     wss.once('listening', resolve)
     wss.once('error', reject)
