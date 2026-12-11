@@ -58,8 +58,8 @@ db/             SQL-міграції: схема, тригери, види та 
 ### 2. Встановлення
 
 ```bash
-git clone <адреса-репозиторію>
-cd <тека-репозиторію>
+git clone https://github.com/feverK13/soft-eng-uni-prj.git
+cd soft-eng-uni-prj
 npm install
 ```
 
