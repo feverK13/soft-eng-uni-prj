@@ -47,9 +47,7 @@ const ROWS = [
   { name: 'Мельник Юлія', dept: 'Дизайн', inAt: '—', minutes: 0, status: <Badge tone="bad">Відсутній</Badge> },
 ]
 
-// Каталог компонентів для розробки: відкривається за адресою /#kit (без входу).
-// Тут видно всі варіанти й стани, тому зручно правити вигляд компонента й одразу бачити результат.
-// Перед захистом цю сторінку можна лишити як демонстрацію дизайн-системи або прибрати з App.tsx.
+//каталог компонентів, використовувався для візуалізації роботи над дизайн системою
 export function UiKitPage() {
   const [dialog, setDialog] = useState<DialogKind>(null)
   const [sort, setSort] = useState<SortDirection>('descending')
@@ -102,7 +100,6 @@ export function UiKitPage() {
             <Badge tone="info">Відпустка</Badge>
             <Badge tone="outline">Чернетка</Badge>
           </div>
-          {/* Ролі показуємо на темному тлі, як у шапці. */}
           <div className="flex flex-wrap gap-6 rounded-md bg-ink p-4">
             {ROLES.map((r) => (
               <RoleBadge key={r} role={r} />

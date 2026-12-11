@@ -4,7 +4,7 @@ type Props = {
   title: string
   items: string[]
 }
-
+//сторінка заглушка - для тестування
 export function PagePlaceholder({ title, items }: Props) {
   return (
     <Card>

@@ -7,9 +7,7 @@ import { cn } from '../../lib/utils'
 // відступи, розміри шрифту, вирівнювання й анімації — Tailwind тут (через [&_селектор] на самій таблиці).
 const TABLE_LAYOUT = [
   'tbl w-full border-collapse text-left text-sm',
-  // заголовки
   '[&_th]:whitespace-nowrap [&_th]:border-b-2 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-semibold',
-  // комірки
   '[&_td]:border-b [&_td]:px-4 [&_td]:py-[11px] [&_td]:align-middle [&_tr:last-child_td]:border-b-0',
   '[&_.num]:text-right',
   // анімації рядка та жовтого маркера (колір маркера — у theme.css)

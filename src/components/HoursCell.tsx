@@ -1,8 +1,8 @@
 import { pad } from '../lib/utils'
 
 type Props = {
-  minutes: number // відпрацьовано хвилин
-  normMinutes?: number // норма за день, за замовчуванням 8 годин
+  minutes: number
+  normMinutes?: number
 }
 
 const SEGMENTS = 8

@@ -7,10 +7,10 @@ import type {
   TimeEntry,
 } from '../models'
 
-// Контракт між екранами й даними (D5, D28). ЛР2: реалізація MockApi (localStorage);
-// ЛР3: клієнт WebSocket з тим самим інтерфейсом — екрани не міняються.
+// Контракт між екранами й даними (D5, D28). Дві реалізації з тим самим інтерфейсом:
+// MockApi (localStorage, ЛР2) та WsApi (сервер по WebSocket, ЛР3) — екрани не залежать від того, яка з них.
 //
-// Читання — синхронне зі знімка (getSnapshot + subscribe): у ЛР3 знімок оновлюватиметься push-повідомленнями.
+// Читання — синхронне зі знімка (getSnapshot + subscribe); WsApi оновлює знімок після push-повідомлень.
 // Зміни — асинхронні команди; помилка (ValidationError / Error) кидається і показується користувачу.
 
 export type LogCategory = 'employees' | 'departments' | 'schedules' | 'corrections'
@@ -70,6 +70,5 @@ export interface ApiClient {
   /** entry — відредагована копія наявного запису (той самий id); reason потрапляє в журнал. */
   correctEntry(actorId: number, entry: TimeEntry, reason: string): Promise<void>
 
-  /** Повернути демо-дані до початкових. */
   resetDemo(): Promise<void>
 }

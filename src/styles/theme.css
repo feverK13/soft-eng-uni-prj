@@ -46,18 +46,15 @@
   --color-bad-strong: #a22633;
   --color-bad-soft: #fbe3e5;
 
-  /* заокруглення */
   --radius-xs: 2px;
   --radius-sm: 3px;
   --radius-md: 4px;
 
-  /* тіні */
   --shadow-sm: 0 1px 0 rgb(43 45 66 / 0.08), 0 2px 4px rgb(43 45 66 / 0.1);
   --shadow-md: 0 1px 0 rgb(43 45 66 / 0.08), 0 3px 8px rgb(43 45 66 / 0.12), 0 10px 24px rgb(43 45 66 / 0.1);
   --shadow-lg: 0 2px 4px rgb(43 45 66 / 0.14), 0 12px 32px rgb(43 45 66 / 0.2), 0 32px 64px rgb(43 45 66 / 0.16);
   --shadow-hard: 2px 2px 0 var(--color-ink);
 
-  /* рух */
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -136,7 +133,6 @@
 }
 
 @layer components {
-  /* ---------- Кнопки ---------- */
   /* ПОДІЛ ПРАЦІ (D15): у theme.css лишаються колір, фон, колір рамки, радіус, тінь, шрифт і keyframes;
      розміри, відступи, розкладка, перехід та геометрія псевдоелементів — Tailwind-утиліти в src/components/ui/*. */
 
@@ -183,7 +179,6 @@
     border-color: var(--color-ink);
   }
 
-  /* ghost */
   .btn-ghost {
     background: transparent;
     color: var(--muted-foreground);
@@ -415,13 +410,13 @@
     background: var(--color-ink);
     color: var(--color-signal);
     border-color: var(--color-signal);
-  } /* жовтий текст + рамка */
+  }
   .badge-manager {
     background: transparent;
     color: var(--color-signal);
     border-radius: 0;
     border-color: transparent transparent var(--color-signal);
-  } /* жовтий текст + підкреслення */
+  }
   /* у таблицях (світлий фон) жовтий текст нечитабельний: текст ink, жовтий лише маркер-підкреслення (D12) */
   td .badge-manager {
     color: var(--color-ink);
@@ -431,7 +426,7 @@
     background: var(--color-signal);
     color: var(--color-ink);
     border-color: var(--color-signal);
-  } /* інверсія */
+  }
 
   /* ---------- Вкладки ---------- */
   /* src/components/ui/Tabs.tsx: розкладка й геометрія підкреслення — Tailwind; тут колір і фон */

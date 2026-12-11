@@ -22,7 +22,6 @@ export function DepartmentReport({ departmentId }: { departmentId: number }) {
     [snap, period, departmentId, now],
   )
 
-  // Перевірка D3: «по» не раніше за «з», період не більше року.
   const handleGenerate = () => {
     try {
       setErrors({})

@@ -17,7 +17,7 @@ import { buildSeed, type DbDto } from './seed'
 
 const STORAGE_KEY = 'worktime-db-v1'
 const AUTO_CLOSE_TIME = '21:00' // автозакриття забутої зміни: перепрацювання можливі, але до розумної межі
-const LATE_AFTER_MINUTES = 10 // запізнення: пізніше за початок графіка на стільки хвилин
+const LATE_AFTER_MINUTES = 10
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const nextId = (items: { id: number }[]) => items.reduce((m, i) => Math.max(m, i.id), 0) + 1
 const minutesOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
@@ -71,8 +71,6 @@ function load(): Snapshot {
   return hydrate(buildSeed())
 }
 
-// ── MockApi ───────────────────────────────────────────────────────────────
-
 export class MockApi implements ApiClient {
   private state: Snapshot
   private listeners = new Set<() => void>()
@@ -110,7 +108,7 @@ export class MockApi implements ApiClient {
   /**
    * Автозакриття: зміна, відкрита в один із попередніх днів (працівник забув вийти), закривається о 21:00
    * того дня (AUTO_CLOSE_TIME); відкрита перерва закривається тим самим часом. У журнал пише «Система».
-   * Викликається при старті та перед кожною командою зміни (у ЛР3 це робитиме сервер за розкладом).
+   * Викликається при старті та перед кожною командою зміни (на сервері те саме робить shifts.ts за таймером).
    */
   private closeStaleShifts(now = new Date()) {
     const today = isoDate(now)
@@ -401,7 +399,6 @@ export class MockApi implements ApiClient {
       checkOut: entry.checkOut,
       breaks: stored.breaks,
     })
-    // Перерахунок запізнення за графіком працівника.
     const start = this.state.schedules.find((s) => s.employeeId === emp.id)?.start ?? '09:00'
     next.isLate = next.checkIn.getHours() * 60 + next.checkIn.getMinutes() > minutesOf(start) + LATE_AFTER_MINUTES
 

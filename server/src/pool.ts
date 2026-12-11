@@ -16,7 +16,7 @@ export function createPool(max = 5): pg.Pool {
   const pool = new pg.Pool({
     connectionString: url.toString(),
     max,
-    ssl: { rejectUnauthorized: true, ...(existsSync(CA_FILE) ? { ca: readFileSync(CA_FILE, 'utf8') } : {}) }, // SSL обов'язковий, сертифікат перевіряється
+    ssl: { rejectUnauthorized: true, ...(existsSync(CA_FILE) ? { ca: readFileSync(CA_FILE, 'utf8') } : {}) },
     connectionTimeoutMillis: 15000,
   })
   pool.on('error', (e) => console.error('[db] помилка простого з’єднання:', e.message))
