@@ -122,3 +122,9 @@
 - **Гіпотеза:** інструкції README не проходились на чистій машині; `DB_SSL_CA=system` виведено з читання `pool.ts`, не перевірено. Локальний PostgreSQL без SSL не підтримується (читання `pool.ts`).
 - **Далі:** Knight створює `server/.env.example` (запис заборонений правилом доступу); автентифікація; CI; прибрати зайві файли `vite` і `worktime-client@0.0.0`.
 - **Коментарі (2026-12-11):** прибрано ті, що повторюють код; оновлено застарілі формулювання про ЛР3 у `ApiClient.ts` і `MockApi.ts`. Коментарі Knight у `PagePlaceholder.tsx` і `UiKitPage.tsx` не чіпали. **Перевірено:** `npm run build`, `npm run lint`, `npm run typecheck:server` — exit 0; `npm test` 27/27. `test:db` не запускався.
+
+## Доопрацювання за D40 (2026-12-11, гілка `chore/portfolio-prep`)
+- **Зроблено:** перевірка `Origin` і `maxPayload` (D41); `sslmode=disable` для локальної БД (D42); `.github/workflows/ci.yml` (D44). Docker-файли видалено (D43). `server/.env.example` створив Knight; `vite` і `worktime-client@0.0.0` прибрав Knight, `PagePlaceholder.tsx` лишається для тестів.
+- **Перевірено:** `npm test` 36/36, `npm run typecheck:server`, `npm run lint`, `npm run build`.
+- **Гіпотеза:** з живою локальною БД без SSL сервер не запускався; CI жодного разу не виконувався (репозиторій ще не на GitHub).
+- **Далі:** логін (пункт 1 за D40).
